@@ -91,7 +91,11 @@ def run_once(config: Config, client: TAClient) -> None:
                 continue
 
             if dst.exists():
-                logger.log_skipped(vf.video_id, f"already exists")
+                logger.log_skipped(vf.video_id, dst)
+                continue
+
+            if config.dry_run:
+                logger.log_dry_run(vf.video_id, vf.src_path, dst)
                 continue
 
             extract_audio(vf.src_path, dst)
@@ -105,7 +109,7 @@ def run_once(config: Config, client: TAClient) -> None:
                 if meta:
                     write_metadata_from_ta(dst, meta)
 
-            logger.log_new(vf.video_id, dst)
+            logger.log_new(vf.video_id, vf.src_path, dst)
 
         except Exception as e:
             logger.log_error(vf.video_id, str(e))

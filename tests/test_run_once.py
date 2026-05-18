@@ -202,3 +202,27 @@ class TestRunOnce:
         with patch.multiple("extract_audio", **m):
             run_once(cfg, mock_client)
         mock_client.get_playlist_name.assert_not_called()
+
+    def test_dry_run_skips_ffmpeg(self, make_config, mock_client, vf):
+        cfg = make_config([TargetItem(kind="all")])
+        cfg.dry_run = True
+        m = _mocks(resolve=MagicMock(return_value=[vf]))
+        with patch.multiple("extract_audio", **m):
+            run_once(cfg, mock_client)
+        m["extract_audio"].assert_not_called()
+
+    def test_dry_run_skips_metadata_write(self, make_config, mock_client, vf):
+        cfg = make_config([TargetItem(kind="all")])
+        cfg.dry_run = True
+        m = _mocks(resolve=MagicMock(return_value=[vf]))
+        with patch.multiple("extract_audio", **m):
+            run_once(cfg, mock_client)
+        m["write_metadata_from_ta"].assert_not_called()
+
+    def test_dry_run_does_not_create_output_file(self, make_config, mock_client, vf, output_dir):
+        cfg = make_config([TargetItem(kind="all")])
+        cfg.dry_run = True
+        m = _mocks(resolve=MagicMock(return_value=[vf]))
+        with patch.multiple("extract_audio", **m):
+            run_once(cfg, mock_client)
+        assert not (output_dir / "vid1.m4a").exists()

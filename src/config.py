@@ -29,6 +29,7 @@ class Config:
     output_path: Path
     output_type: OutputType
     cron: str | None
+    dry_run: bool = False
 
 
 _TARGET_RE = re.compile(r"^(playlist|channel|video):(.+)$")
@@ -96,6 +97,8 @@ def load_config() -> Config:
         valid = ", ".join(t.value for t in OutputType)
         errors.append(f'OUTPUT_TYPE: invalid value "{raw_output_type}" — must be one of: {valid}')
 
+    dry_run = bool(os.environ.get("DRY_RUN", "").strip())
+
     cron = os.environ.get("CRON", "").strip() or None
     if cron:
         try:
@@ -118,4 +121,5 @@ def load_config() -> Config:
         output_path=output_path,
         output_type=output_type,
         cron=cron,
+        dry_run=dry_run,
     )

@@ -80,6 +80,19 @@ class TestValidConfig:
         cfg = load(_env(tmp_path, TA_TOKEN="  tok  "))
         assert cfg.ta_token == "tok"
 
+    def test_dry_run_false_by_default(self, tmp_path):
+        cfg = load(_env(tmp_path))
+        assert cfg.dry_run is False
+
+    def test_dry_run_true_when_set(self, tmp_path):
+        cfg = load(_env(tmp_path, DRY_RUN="1"))
+        assert cfg.dry_run is True
+
+    def test_dry_run_true_for_any_nonempty_value(self, tmp_path):
+        for val in ("true", "yes", "1", "anything"):
+            cfg = load(_env(tmp_path, DRY_RUN=val))
+            assert cfg.dry_run is True
+
 
 class TestConfigErrors:
     def test_missing_ta_token(self, tmp_path):
