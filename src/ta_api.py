@@ -40,7 +40,7 @@ class TAClient:
             entries = data.get("data") or []
             if not entries:
                 break
-            video_ids.extend(v["youtube_id"] for v in entries)
+            video_ids.extend(v["youtube_id"] for v in entries if v.get("downloaded"))
             paginate = data.get("paginate", {})
             next_pages = paginate.get("next_pages") or []
             if not next_pages:
